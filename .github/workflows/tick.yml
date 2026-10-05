@@ -1,12 +1,15 @@
 name: Tick RA DA alerts
 
-# Public repo so GitHub Free will actually run `schedule`.
-# Each tick presses workflow_dispatch on the private alert-notifications repo.
-# Times are IST expressed as UTC. The private job then takes ~1–3 minutes to post.
+# Public repo so GitHub Free actually runs schedule (private repos skip it).
+# Each tick POSTs workflow_dispatch on private alert-notifications.
+# Crons are ~20 min before IST slots so a late GitHub start still lands near the clock.
 
 on:
-  # GitHub calendar is late or skips. IST clock is Windows Task Scheduler
-  # (this PC) plus a 15:00 backup script. Keep dispatch for manual/backup ticks.
+  schedule:
+    # IST 07:00-11:00 and 12:00-15:00 -> fire 20 min early (UTC)
+    - cron: "10 1-5,6-9 * * *"
+    # IST 16:30, 17:30, 18:30, 19:30 -> fire 20 min early (UTC)
+    - cron: "40 10-13 * * *"
   workflow_dispatch:
 
 concurrency:
